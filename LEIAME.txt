@@ -1,0 +1,15 @@
+KM LUCRO - projeto Android pronto para virar APK
+
+OPCAO 1: Android Studio (computador)
+1. Instale o Android Studio (gratis) e abra esta pasta (File > Open).
+2. Espere a sincronizacao terminar.
+3. Menu Build > Build Bundle(s) / APK(s) > Build APK(s).
+4. O arquivo fica em app/build/outputs/apk/debug/app-debug.apk. Mande para o celular e instale.
+
+OPCAO 2: GitHub (sem instalar nada)
+1. Crie um repositorio no GitHub e envie todo o conteudo desta pasta (inclusive a pasta .github).
+2. Aba Actions > "Gerar APK" > Run workflow.
+3. Quando terminar, baixe o arquivo KM-Lucro-apk na mesma pagina e instale o APK no celular.
+
+No celular, permita "instalar apps de fontes desconhecidas" para o navegador ou gerenciador de arquivos usado.
+Os dados ficam salvos no proprio aparelho. Use Ajustes > Backup de vez em quando.
