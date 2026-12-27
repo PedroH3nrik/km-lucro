@@ -171,6 +171,24 @@ html[data-t=cinza] .btn.d,html[data-t=escuro] .btn.d{box-shadow:0 3px 0 color-mi
 html[data-t=cinza] .btn:not(.p),html[data-t=escuro] .btn:not(.p),html[data-t=cinza] .chip,html[data-t=escuro] .chip,html[data-t=cinza] .ic,html[data-t=escuro] .ic{box-shadow:0 3px 0 rgba(0,0,0,.45),0 8px 12px -6px rgba(0,0,0,.5)}
 html[data-t=cinza] .chip.on,html[data-t=escuro] .chip.on{box-shadow:inset 0 2px 4px rgba(0,0,0,.3),0 1px 0 rgba(0,0,0,.4)}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px;border:1.5px solid rgba(128,128,128,.7)}
+
+/* ===== gráficos, edição, manutenção ===== */
+.seg{margin:6px 0 14px}.seg .chip{flex:1;text-align:center}
+.cc{margin-top:16px;padding:14px 14px 10px;border-radius:20px;background:linear-gradient(180deg,var(--surf2),var(--surf));box-shadow:var(--shi),var(--sho)}
+.cch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}.cch b{font:600 20px/1.1 var(--fd)}.cch span{font:600 15px var(--fd);color:var(--mut);white-space:nowrap}.cch span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}
+.cc svg{display:block;overflow:visible}
+.rv.v.cc rect.b{transform-box:fill-box;transform-origin:bottom;animation:up .8s cubic-bezier(.2,.8,.2,1) backwards}@keyframes up{from{transform:scaleY(0)}}
+.rv.v.cc .ln{stroke-dasharray:1;animation:dash 1.5s ease-out backwards .2s}@keyframes dash{from{stroke-dashoffset:1}}
+.rv.v.cc .ar{animation:fade 1.2s ease-out backwards .5s}.rv.v.cc .dot{animation:fade .4s ease-out backwards 1.5s}@keyframes fade{from{opacity:0}}
+.mt{margin-top:12px;padding:13px 14px 12px;border-radius:18px;background:linear-gradient(180deg,var(--surf2),var(--surf));box-shadow:var(--shi),var(--sho);cursor:pointer}
+.mt .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.mt .mh b{font:600 21px/1.1 var(--fd)}.mt .mh span{font:600 17px var(--fd);color:var(--mut)}
+.mt .kt{height:12px;border-radius:8px;background:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}.mt .kt i{display:block;height:100%;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mt .mf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mut)}
+.warnb{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--wa) 16%,var(--surf2));box-shadow:inset 5px 0 0 var(--wa),var(--shi),var(--sho);font-size:14px;line-height:1.35}.warnb span{flex:1}
+#sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}#sheet.show{opacity:1;pointer-events:auto}
+#sheet .box{width:100%;max-width:560px;margin:0 auto;max-height:92vh;overflow:auto;background:var(--surf2);color:var(--ink);border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:var(--shi),0 -16px 40px rgba(0,0,0,.45);transform:translateY(60px);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+#sheet.show .box{transform:none}#sheet h3{margin:0 0 16px;font:600 26px/1.1 var(--fd)}
+.dt{margin-top:14px}.dt summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--mut)}
 </style>
 <header class="top"><div class="brand"><svg viewBox="0 0 32 32" fill="none"><path d="M4 22a12 12 0 0124 0" stroke="var(--brand)" stroke-width="3.5" stroke-linecap="butt"/><path d="M16 22L21 12" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="22" r="3" fill="var(--ink)"/></svg>KM Lucro</div><span class="sync" id="sync"></span></header>
 <div class="wrap"><main id="app"></main></div>
@@ -199,17 +217,17 @@ const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const V=()=>S.cfg.veiculo==="carro"?"carro":"moto";
-function defState(){return{v:3,upd:0,cfg:{veiculo:"moto",preco:6.85,kmL:35,metaGas:25,metaLucro:100,caixaPct:5,caixaMeta:500,big:false,tema:"cinza",lastApp:"a99",lastCat:"Combustível",apps:[{id:"a99",name:"99 Entregas"},{id:"aifood",name:"iFood"},{id:"arappi",name:"Rappi"}]},days:{},caixa:[]}}
+function defState(){return{v:3,upd:0,cfg:{veiculo:"moto",preco:6.85,kmL:35,metaGas:25,metaLucro:100,caixaPct:5,caixaMeta:500,big:false,tema:"cinza",lastBackup:0,manut:[{id:"m1",nome:"Troca de óleo",cada:"3000",ult:""},{id:"m2",nome:"Lubrificar corrente",cada:"1000",ult:""},{id:"m3",nome:"Pastilhas de freio",cada:"8000",ult:""},{id:"m4",nome:"Pneus",cada:"15000",ult:""},{id:"m5",nome:"Revisão geral",cada:"10000",ult:""}],lastApp:"a99",lastCat:"Combustível",apps:[{id:"a99",name:"99 Entregas"},{id:"aifood",name:"iFood"},{id:"arappi",name:"Rappi"}]},days:{},caixa:[]}}
 function normDay(o){
  o=o||{};
- if(Array.isArray(o.gastos))return{kmIni:o.kmIni||"",kmFim:o.kmFim||"",corridas:o.corridas||[],gastos:o.gastos,cx:o.cx};
+ if(Array.isArray(o.gastos))return{kmIni:o.kmIni||"",kmFim:o.kmFim||"",corridas:o.corridas||[],gastos:o.gastos,cx:o.cx,horas:o.horas||""};
  let cor=o.corridas;
  if(!Array.isArray(cor)){cor=[];for(const id in(o.ganhos||{})){const v=num(o.ganhos[id]&&o.ganhos[id].valor);if(v>0)cor.push({id:uid(),app:id,valor:String(v)})}}
  const g=[];
  if(num(o.comb)>0||num(o.litros)>0)g.push({id:uid(),cat:"Combustível",valor:o.comb?String(num(o.comb)):"",litros:o.litros?String(num(o.litros)):"",nota:""});
  const ot=num(o.outros)||(o.extras||[]).reduce((s,e)=>s+num(e.valor),0);
  if(ot>0)g.push({id:uid(),cat:"Outros",valor:String(ot),litros:"",nota:""});
- return{kmIni:o.kmIni||"",kmFim:o.kmFim||"",corridas:cor,gastos:g}}
+ return{kmIni:o.kmIni||"",kmFim:o.kmFim||"",corridas:cor,gastos:g,horas:o.horas||""}}
 function norm(p){
  const d=defState();if(!p||!p.cfg||!p.days)return d;
  const c=Object.assign({},d.cfg,p.cfg);if(!Array.isArray(c.apps)||!c.apps.length)c.apps=d.cfg.apps;
@@ -218,7 +236,7 @@ function norm(p){
  return{v:3,upd:p.upd||0,cfg:c,days,caixa:Array.isArray(p.caixa)?p.caixa:[]}}
 let S=defState();
 try{let r=localStorage.getItem(LS);if(!r)for(const k of LSOLD){r=localStorage.getItem(k);if(r)break}if(r)S=norm(JSON.parse(r))}catch(e){}
-let tab="hoje",cur=todayStr(),curM=cur.slice(0,7),dbDoc=null,saveT=null,newItem="";
+let per="mes",curY=todayStr().slice(0,4),tab="hoje",cur=todayStr(),curM=cur.slice(0,7),dbDoc=null,saveT=null,newItem="";
 function setSync(t){$("sync").textContent=t}
 function persist(){S.upd=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
  clearTimeout(saveT);saveT=setTimeout(async()=>{if(!dbDoc)return;try{await dbDoc.set({json:JSON.stringify(S),upd:S.upd});setSync("Salvo na nuvem")}catch(e){setSync("")}},900)}
@@ -240,7 +258,8 @@ function calcDay(d){
  const gas=comb>0?comb:(km>0?km/ref.v*S.cfg.preco:0);
  const outros=o.gastos.filter(g=>!isComb(g)).reduce((s,g)=>s+num(g.valor),0);
  const lucro=ganhos-gas-outros,lt=dayLt(o),pct=o.cx!=null?o.cx:S.cfg.caixaPct,cx=ganhos*pct/100;
- return{km,ganhos,n,gas,est,outros,lucro,lt,cx,livre:lucro-cx,nG:o.gastos.length,kmLdia:lt>0&&km>0?km/lt:0,ref,gasPct:ganhos>0?gas/ganhos*100:0,lucroKm:km>0?lucro/km:0}}
+ const horas=num(o.horas);
+ return{horas,lucroHora:horas>0?lucro/horas:0,ganhoHora:horas>0?ganhos/horas:0,custoKm:km>0?(gas+outros)/km:0,km,ganhos,n,gas,est,outros,lucro,lt,cx,livre:lucro-cx,nG:o.gastos.length,kmLdia:lt>0&&km>0?km/lt:0,ref,gasPct:ganhos>0?gas/ganhos*100:0,lucroKm:km>0?lucro/km:0}}
 function dayVerdict(c){
  if(c.ganhos<=0)return{cls:"nn",t:"Aguardando corridas",s:"Registre cada corrida e os KM do painel."};
  const mg=S.cfg.metaGas;
@@ -250,8 +269,8 @@ function dayVerdict(c){
  return{cls:"ok",t:"Dia positivo",s:"Combustível em "+fmt(c.gasPct)+"% do ganho, dentro da meta."}}
 function calcMonth(ym){
  const rows=Object.keys(S.days).filter(d=>d.startsWith(ym)).sort().map(d=>({d,c:calcDay(d)})).filter(r=>r.c.ganhos>0||r.c.km>0||r.c.nG>0);
- const T={ganhos:0,gas:0,outros:0,lucro:0,km:0,lt:0,kmLt:0,n:0,pos:0,cx:0,best:null,cat:{}};
- for(const r of rows){const c=r.c;T.ganhos+=c.ganhos;T.gas+=c.gas;T.outros+=c.outros;T.lucro+=c.lucro;T.km+=c.km;T.n+=c.n;T.cx+=c.cx;if(c.lucro>0&&c.ganhos>0)T.pos++;if(c.lt>0){T.lt+=c.lt;T.kmLt+=c.km}if(c.ganhos>0&&(!T.best||c.lucro>T.best.c.lucro))T.best=r;for(const g of S.days[r.d].gastos)T.cat[g.cat]=(T.cat[g.cat]||0)+num(g.valor)}
+ const T={h:0,gasT:0,ganhos:0,gas:0,outros:0,lucro:0,km:0,lt:0,kmLt:0,n:0,pos:0,cx:0,best:null,cat:{}};
+ for(const r of rows){const c=r.c;T.ganhos+=c.ganhos;T.gas+=c.gas;T.outros+=c.outros;T.lucro+=c.lucro;T.km+=c.km;T.n+=c.n;T.cx+=c.cx;T.h+=c.horas;T.gasT+=c.gas+c.outros;if(c.lucro>0&&c.ganhos>0)T.pos++;if(c.lt>0){T.lt+=c.lt;T.kmLt+=c.km}if(c.ganhos>0&&(!T.best||c.lucro>T.best.c.lucro))T.best=r;for(const g of S.days[r.d].gastos)T.cat[g.cat]=(T.cat[g.cat]||0)+num(g.valor)}
  T.dias=rows.length;T.rows=rows;return T}
 function caixaInfo(){
  let auto=0,dep=0,ret=0;
@@ -259,6 +278,19 @@ function caixaInfo(){
  for(const m of S.caixa){if(m.tipo==="ret")ret+=num(m.valor);else dep+=num(m.valor)}
  return{auto,dep,ret,saldo:auto+dep-ret}}
 
+/* ---------- manutenção por km ---------- */
+function odoNow(){let m=0;for(const d in S.days){const k=num(S.days[d].kmFim);if(k>m)m=k}return m}
+function manutList(){return Array.isArray(S.cfg.manut)?S.cfg.manut:[]}
+function manutSt(it){const o=odoNow(),cada=num(it.cada),ult=(it.ult===""||it.ult==null)?null:num(it.ult);
+ if(ult==null||cada<=0)return{cls:"nn",txt:"Informe o km da última troca",pc:0};
+ if(o<=0)return{cls:"nn",txt:"Lance o KM do painel em Hoje",pc:0};
+ const falta=ult+cada-o,pc=Math.max(0,Math.min(100,(o-ult)/cada*100));
+ if(falta<=0)return{cls:"er",txt:"Atrasado "+fmt(-falta,0)+" km",pc:100,falta};
+ if(falta<=cada*.15)return{cls:"wa",txt:"Faltam "+fmt(falta,0)+" km",pc,falta};
+ return{cls:"ok",txt:"Faltam "+fmt(falta,0)+" km",pc,falta}}
+function manutIns(){const L=[];for(const it of manutList()){const s=manutSt(it);if(s.cls==="er"||s.cls==="wa")L.push([s.cls,"<b>"+esc(it.nome)+":</b> "+s.txt.toLowerCase()+"."])}return L.length?insHTML(L):""}
+function bkBanner(){const n=Object.keys(S.days).filter(d=>S.days[d].corridas&&S.days[d].corridas.length).length;if(n<3)return"";const t=S.cfg.lastBackup||0,dias=t?Math.floor((Date.now()-t)/864e5):999;if(dias<7)return"";
+ return'<div class="warnb"><span>'+(t?"Faz "+dias+" dias sem backup.":"Você ainda não fez backup.")+' Salve seus dados para não perder se trocar de celular.</span><button class="btn s" data-go="cfg">Fazer backup</button></div>'}
 /* ---------- peças visuais ---------- */
 function gp(r,p){const t=(180-p*3.6)*Math.PI/180;return(150+r*Math.cos(t)).toFixed(1)+","+(150-r*Math.sin(t)).toFixed(1)}
 function gauge(pre){
@@ -288,11 +320,13 @@ function insDia(c){
  if(mL>0)L.push(c.lucro>=mL?["ok","<b>Meta do dia batida.</b> Lucro de "+brl(c.lucro)+" para uma meta de "+brl(mL)+"."]:["wa","<b>Faltam "+brl(mL-c.lucro)+"</b> de lucro para a meta de "+brl(mL)+"."]);
  L.push(c.gasPct<=mg?["ok","<b>Combustível dentro da meta:</b> "+fmt(c.gasPct)+"% do ganho, limite de "+mg+"%."]:[c.gasPct<=30?"wa":"er","<b>Combustível acima da meta:</b> "+brl(c.gas-c.ganhos*mg/100)+" a mais que o limite de "+mg+"%."]);
  if(c.km>0)L.push([c.lucroKm>0?"ok":"er","<b>Cada km rodado rendeu "+brl(c.ganhos/c.km)+"</b> e sobrou "+brl(c.lucroKm)+" depois dos custos."]);
+if(c.horas>0)L.push([c.lucroHora>0?"ok":"er","<b>"+brl(c.lucroHora)+" de lucro por hora</b> em "+fmt(c.horas,1)+" h trabalhadas ("+brl(c.ganhoHora)+" bruto por hora)."]);
  if(c.n>0)L.push(["","Média de <b>"+brl(c.ganhos/c.n)+"</b> por corrida, em "+c.n+(c.n===1?" corrida.":" corridas.")]);
  L.push([c.livre>0?"ok":"er","<b>"+brl(c.livre)+" livres</b> para você depois de separar "+brl(c.cx)+" para a caixinha."]);
  if(c.est&&c.km>0)L.push(["wa","O combustível está <b>estimado</b>. Lance o abastecimento na aba Gastos para ficar exato."]);
  return insHTML(L)}
 function appTotals(T){const m={};for(const r of T.rows)for(const x of S.days[r.d].corridas){const n=appName(x.app);m[n]=(m[n]||0)+num(x.valor)}return Object.entries(m).map(e=>({name:e[0],v:e[1]})).sort((a,b)=>b.v-a.v)}
+const MS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const WD=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 function insMes(T,ap){
  const L=[],mg=S.cfg.metaGas;
@@ -314,12 +348,13 @@ function chipsHTML(list,sel,attr){return list.map(x=>'<button class="chip'+(x.id
 /* ---------- HOJE ---------- */
 function renderDia(){
  const o=ensure(cur),sel=S.cfg.apps.some(a=>a.id===S.cfg.lastApp)?S.cfg.lastApp:S.cfg.apps[0].id;
- let h=dnHTML();
+
+ let h=dnHTML()+bkBanner();
  h+='<section class="cl" id="cl" aria-live="polite">'+gauge("d")+'<div class="lamp"><i id="lamp"></i><span id="vt"></span></div><div class="lucro" id="lucro"></div><div class="cap" id="lcap"></div><div class="goal"><div class="gt" id="goalt"></div><div class="gbar"><i id="goal"></i></div></div></section>';
  h+='<div class="strip" id="strip"></div>';
  h+='<div class="sh"><h2>Análise do dia</h2></div><div id="ins"></div>';
- h+='<div class="sh"><h2>Corridas</h2><span class="hl" id="rcount"></span></div><div class="money"><span>R$</span><input id="rv" inputmode="decimal" placeholder="0,00" aria-label="Ganho da corrida em reais"></div><div class="apps" id="apps">'+chipsHTML(S.cfg.apps,sel,"app")+'</div><button class="btn p wide" id="radd">Registrar corrida</button><div id="rides"></div>';
- h+='<div class="sh"><h2>Quilometragem</h2><span class="hl">Painel do '+V()+'</span></div><div class="two"><div class="f"><label for="kmi">KM de saída</label><input id="kmi" data-f="kmIni" inputmode="decimal" value="'+esc(o.kmIni)+'" placeholder="45210"></div><div class="f"><label for="kmf">KM de chegada</label><input id="kmf" data-f="kmFim" inputmode="decimal" value="'+esc(o.kmFim)+'" placeholder="45298"></div></div><div class="odr"><b>Rodou no dia</b><span id="kmodo"></span><span class="u">km</span></div>';
+ h+='<div class="sh"><h2>Corridas</h2><span class="hl" id="rcount">Toque numa corrida para editar</span></div><div class="money"><span>R$</span><input id="rv" inputmode="decimal" placeholder="0,00" aria-label="Ganho da corrida em reais"></div><div class="apps" id="apps">'+chipsHTML(S.cfg.apps,sel,"app")+'</div><button class="btn p wide" id="radd">Registrar corrida</button><div id="rides"></div>';
+ h+='<div class="sh"><h2>Quilometragem e horas</h2><span class="hl">Painel do '+V()+'</span></div><div class="two"><div class="f"><label for="kmi">KM de saída</label><input id="kmi" data-f="kmIni" inputmode="decimal" value="'+esc(o.kmIni)+'" placeholder="45210"></div><div class="f"><label for="kmf">KM de chegada</label><input id="kmf" data-f="kmFim" inputmode="decimal" value="'+esc(o.kmFim)+'" placeholder="45298"></div></div><div class="f"><label for="hrs">Horas trabalhadas (opcional)</label><input id="hrs" data-f="horas" inputmode="decimal" value="'+esc(o.horas||"")+'" placeholder="ex: 6,5"></div><div class="odr"><b>Rodou no dia</b><span id="kmodo"></span><span class="u">km</span></div>';
  h+='<div class="sh"><h2>Gastos do dia</h2><span class="hl" id="gtot"></span></div><button class="btn wide" data-go="gastos">Lançar gasto ou abastecimento</button><p class="hint" id="chint" style="margin-top:10px"></p>';
  $("app").innerHTML=h;updDia()}
 function updDia(){
@@ -328,15 +363,15 @@ function updDia(){
  setNeedle("d",has?c.gasPct:0);
  $("dgp").textContent=has?fmt(c.gasPct)+"% do ganho em combustível":"Combustível sobre o ganho";
  $("lamp").className=v.cls==="nn"?"":v.cls;$("vt").textContent=v.t;
- $("cl").dataset.s=v.cls==="nn"?"":v.cls;$("lucro").className="lucro "+(has?v.cls:"");countTo($("lucro"),has?c.lucro:0);$("lcap").textContent=v.s;$("ins").innerHTML=insDia(c);
+ $("cl").dataset.s=v.cls==="nn"?"":v.cls;$("lucro").className="lucro "+(has?v.cls:"");countTo($("lucro"),has?c.lucro:0);$("lcap").textContent=v.s;$("ins").innerHTML=insDia(c)+manutIns();
  $("goalt").textContent="Meta do dia "+brl(mL)+(has?" · "+fmt(pc,0)+"% atingido":"");$("goal").style.width=pc+"%";
  const kl=c.kmLdia>0?fmt(c.kmLdia,1)+" km/L":fmt(c.ref.v,1)+" km/L*";
- $("strip").innerHTML=cell("Ganhos",brl(c.ganhos))+cell("Combustível"+(c.est&&c.km>0?" (estimado)":""),brl(c.gas),"r")+cell("Outros gastos",brl(c.outros))+cell("Quanto rende 1 L",kl)+cell("Lucro por km",c.km>0&&has?brl(c.lucroKm):"—",c.lucroKm>0?"g":"r",c.km>0&&has)+cell("Corridas",String(c.n))+cell("Para a caixinha ("+S.cfg.caixaPct+"%)",brl(c.cx))+cell("Livre para você",has?brl(c.livre):"—",c.livre>0?"g":"",c.livre>0);
+ $("strip").innerHTML=cell("Ganhos",brl(c.ganhos))+cell("Combustível"+(c.est&&c.km>0?" (estimado)":""),brl(c.gas),"r")+cell("Outros gastos",brl(c.outros))+cell("Quanto rende 1 L",kl)+cell("Lucro por km",c.km>0&&has?brl(c.lucroKm):"—",c.lucroKm>0?"g":"r",c.km>0&&has)+cell("Corridas",String(c.n))+cell("Lucro por hora",c.horas>0&&has?brl(c.lucroHora):"—",c.lucroHora>0?"g":"r",c.horas>0&&has)+cell("Custo por km",c.km>0&&has?brl(c.custoKm):"—")+cell("Para a caixinha ("+S.cfg.caixaPct+"%)",brl(c.cx))+cell("Livre para você",has?brl(c.livre):"—",c.livre>0?"g":"",c.livre>0);
  $("kmodo").innerHTML=odo(c.km,5);
  $("gtot").textContent=c.nG?c.nG+(c.nG===1?" lançamento":" lançamentos"):"";
  $("chint").textContent=c.est?"Sem abastecimento lançado hoje, estimo o combustível por KM ÷ consumo × preço (R$ "+fmt(S.cfg.preco,2)+" por litro). *Consumo usado: "+c.ref.src+".":"Combustível com o valor real que você lançou.";
  $("rcount").textContent=c.n?c.n+(c.n===1?" corrida":" corridas")+" · "+brl(c.ganhos):"";
- let r="";(o?o.corridas:[]).forEach((x,i)=>{r+='<div class="tk in'+(x.id===newItem?" new":"")+'"><span class="n">'+(i+1)+'</span><span class="v">'+brl(num(x.valor))+'</span><span class="ap">'+esc(appName(x.app))+'</span><button class="x" data-rdel="'+x.id+'" aria-label="Remover corrida">✕</button></div>'});
+ let r="";(o?o.corridas:[]).forEach((x,i)=>{r+='<div class="tk in'+(x.id===newItem?" new":"")+'" data-edit="r:'+x.id+'"><span class="n">'+(i+1)+'</span><span class="v">'+brl(num(x.valor))+'</span><span class="ap">'+esc(appName(x.app))+'</span><button class="x" data-rdel="'+x.id+'" aria-label="Remover corrida">✕</button></div>'});
  $("rides").innerHTML=r||'<p class="empty">Nenhuma corrida ainda. Digite o ganho, escolha o app e toque em Registrar corrida.</p>';newItem=""}
 function addRide(){const v=num($("rv").value);if(v<=0){$("rv").focus();return}const on=document.querySelector(".chip.on"),id=uid(),o=ensure(cur),before=calcDay(cur).lucro,mL=S.cfg.metaLucro,ap=on?on.dataset.app:S.cfg.apps[0].id;if(o.cx==null)o.cx=S.cfg.caixaPct;o.corridas.push({id,app:ap,valor:String(v)});newItem=id;persist();$("rv").value="";updDia();floater($("radd"),"+"+brl(v),"pos");toast("pos","+"+brl(v),"corrida registrada em "+appName(ap));flash("#35D07F");buzz(18);const after=calcDay(cur).lucro;if(mL>0&&before<mL&&after>=mL)setTimeout(()=>{toast("gold","Meta batida","lucro do dia passou de "+brl(mL));flash("#F5C518");buzz([30,70,30])},1100);$("rv").focus()}
 
@@ -357,7 +392,7 @@ function updGastos(){
  $("gt").textContent=brl(tot);
  $("gcap").textContent=tot>0?"Combustível "+brl(o.gastos.filter(isComb).reduce((s,g)=>s+num(g.valor),0))+" · outros "+brl(c.outros):"Nenhum gasto lançado neste dia.";
  $("gcount").textContent=o.gastos.length?o.gastos.length+(o.gastos.length===1?" lançamento":" lançamentos"):"";
- let r="";o.gastos.forEach(g=>{r+='<div class="tk out'+(g.id===newItem?" new":"")+'"><span class="v">'+brl(num(g.valor))+'</span><span class="ap">'+esc(g.cat)+(num(g.litros)>0?" · "+fmt(num(g.litros),1)+" L":"")+(g.nota?"<br>"+esc(g.nota):"")+'</span><button class="x" data-gdel="'+g.id+'" aria-label="Remover gasto">✕</button></div>'});
+ let r="";o.gastos.forEach(g=>{r+='<div class="tk out'+(g.id===newItem?" new":"")+'" data-edit="g:'+g.id+'"><span class="v">'+brl(num(g.valor))+'</span><span class="ap">'+esc(g.cat)+(num(g.litros)>0?" · "+fmt(num(g.litros),1)+" L":"")+(g.nota?"<br>"+esc(g.nota):"")+'</span><button class="x" data-gdel="'+g.id+'" aria-label="Remover gasto">✕</button></div>'});
  $("glist").innerHTML=r||'<p class="empty">Nada lançado ainda. Digite o valor, escolha a categoria e toque em Lançar gasto.</p>';newItem="";
  const T=calcMonth(cur.slice(0,7)),ents=Object.entries(T.cat).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...ents.map(e=>e[1])),sum=ents.reduce((s,e)=>s+e[1],0);
  $("gmes").textContent=sum>0?"Total lançado "+brl(sum):"";
@@ -370,12 +405,16 @@ function renderCaixa(){
  let h='<section class="cl" data-s="'+(I.saldo>0?"ok":"")+'"><div class="lamp"><i class="'+(I.saldo>0?"ok":"")+'"></i><span>Caixinha do conserto da '+V()+'</span></div><div class="lucro">'+brl(I.saldo)+'</div><div class="cap">Guardado para manutenção, óleo, pneus e conserto</div><div class="goal"><div class="gt">'+(meta>0?"Meta "+brl(meta)+" · "+fmt(pc,0)+"% guardado":"Defina uma meta nos Ajustes")+'</div><div class="gbar"><i style="width:'+pc+'%"></i></div></div></section>';
  h+='<div class="strip">'+cell("Guardado automático",brl(I.auto))+cell("Depósitos manuais",brl(I.dep))+cell("Usado em consertos",brl(I.ret),I.ret>0?"r":"")+cell("Falta para a meta",meta>0?brl(Math.max(0,meta-I.saldo)):"—")+'</div>';
  h+='<p class="hint" style="margin-top:10px">O app separa '+S.cfg.caixaPct+'% de cada corrida automaticamente. Você muda a porcentagem e a meta nos Ajustes.</p>';
+ h+='<div class="sh"><h2>Manutenção por km</h2><span class="hl">KM do painel: '+(odoNow()?fmt(odoNow(),0):"—")+'</span></div>';
+ for(const it of manutList()){const st=manutSt(it),col=st.cls==="er"?"var(--er)":st.cls==="wa"?"var(--wa)":"var(--ok)";
+  h+='<div class="mt" data-edit="m:'+it.id+'"><div class="mh"><b>'+esc(it.nome)+'</b><span class="'+(st.cls==="er"?"r":st.cls==="wa"?"y":st.cls==="ok"?"g":"")+'">'+st.txt+'</span></div><div class="kt"><i style="width:'+st.pc.toFixed(0)+'%;background:linear-gradient(180deg,color-mix(in srgb,'+col+' 65%,#fff),'+col+')"></i></div><div class="mf"><span>a cada '+fmt(num(it.cada),0)+' km'+((it.ult===""||it.ult==null)?"":" · última em "+fmt(num(it.ult),0))+'</span><button class="btn s" data-mdone="'+it.id+'">Fiz agora</button></div></div>'}
+ h+='<button class="btn wide" id="madd" style="margin-top:12px">Adicionar item de manutenção</button><p class="hint" style="margin-top:8px">Toque num item para editar. O app compara com o maior KM que você já lançou no painel.</p>';
  h+='<div class="sh"><h2>Movimentar a caixinha</h2></div><div class="money"><span>R$</span><input id="cv" inputmode="decimal" placeholder="0,00" aria-label="Valor em reais"></div><div class="f"><label for="cn">Descrição (opcional)</label><input id="cn" placeholder="ex: pneu traseiro"></div><div class="two"><button class="btn p" id="cdep">Guardar</button><button class="btn d" id="cret">Usar no conserto</button></div>';
  h+='<div class="sh"><h2>Movimentos</h2><span class="hl">Depósitos e consertos</span></div><div id="clist"></div>';
  $("app").innerHTML=h;updCaixa()}
 function updCaixa(){
  const L=S.caixa.slice().sort((a,b)=>b.date.localeCompare(a.date)||0);
- $("clist").innerHTML=L.length?L.map(m=>'<div class="tk '+(m.tipo==="ret"?"out":"in")+'"><span class="v">'+(m.tipo==="ret"?"-":"+")+brl(num(m.valor))+'</span><span class="ap">'+dBR(m.date)+' · '+(m.tipo==="ret"?"Conserto":"Depósito")+(m.nota?"<br>"+esc(m.nota):"")+'</span><button class="x" data-cdel="'+m.id+'" aria-label="Remover movimento">✕</button></div>').join(""):'<p class="empty">Nenhum movimento manual ainda. O que o app guarda sozinho já está no saldo acima.</p>'}
+ $("clist").innerHTML=L.length?L.map(m=>'<div class="tk '+(m.tipo==="ret"?"out":"in")+'" data-edit="c:'+m.id+'"><span class="v">'+(m.tipo==="ret"?"-":"+")+brl(num(m.valor))+'</span><span class="ap">'+dBR(m.date)+' · '+(m.tipo==="ret"?"Conserto":"Depósito")+(m.nota?"<br>"+esc(m.nota):"")+'</span><button class="x" data-cdel="'+m.id+'" aria-label="Remover movimento">✕</button></div>').join(""):'<p class="empty">Nenhum movimento manual ainda. O que o app guarda sozinho já está no saldo acima.</p>'}
 function movCaixa(tipo){const v=num($("cv").value);if(v<=0){$("cv").focus();return}S.caixa.push({id:uid(),date:todayStr(),tipo,valor:String(v),nota:$("cn").value.trim()});persist();renderCaixa();if(tipo==="ret"){toast("warn","-"+brl(v),"usado no conserto, saiu da caixinha");buzz(18)}else{toast("pos","+"+brl(v),"guardado na caixinha");flash("#35D07F");buzz(18)}}
 
 /* ---------- CONSUMO ---------- */
@@ -394,8 +433,9 @@ function renderCons(){
 
 /* ---------- MÊS ---------- */
 function renderMes(){
+ if(per!=="mes")return renderTotal();
  const T=calcMonth(curM);
- let h=mnHTML();
+ let h=perHTML()+mnHTML();
  const lamp=T.dias===0?"":T.lucro>0?"ok":"er";
  h+='<section class="cl" data-s="'+lamp+'"><div class="lamp"><i class="'+lamp+'"></i><span>'+(T.dias===0?"Nenhum dia lançado":T.lucro>0?"Mês positivo":"Mês negativo")+'</span></div><div class="lucro '+lamp+'">'+(T.dias?brl(T.lucro):"R$ 0,00")+'</div><div class="cap">'+(T.dias?"Lucro do mês · faturou "+brl(T.ganhos)+" em "+T.dias+(T.dias>1?" dias":" dia"):"Lance corridas e gastos nas abas Hoje e Gastos.")+'</div>';
  if(T.dias){
@@ -407,7 +447,7 @@ function renderMes(){
  h+='</section>';
  if(T.dias){
   const real=T.lt>0&&T.kmLt>0?T.kmLt/T.lt:0;
-  h+='<div class="strip">'+cell("Faturamento",brl(T.ganhos))+cell("Combustível",brl(T.gas),"r")+cell("Outros gastos",brl(T.outros))+cell("Lucro por dia (média)",brl(T.lucro/T.dias))+cell("Guardado na caixinha",brl(T.cx))+cell("Livre para você",brl(T.lucro-T.cx),T.lucro-T.cx>0?"g":"r",1)+cell("KM no mês",odo(T.km,5))+cell("KM por dia (média)",fmt(T.km/T.dias,0)+" km")+cell("Quanto rende 1 L",real>0?fmt(real,1)+" km/L":"—",real>0?"g":"",real>0)+cell("Lucro por km",T.km>0?brl(T.lucro/T.km):"—",T.lucro>0?"g":"r",T.km>0)+cell("Combustível sobre o ganho",T.ganhos>0?fmt(T.gas/T.ganhos*100)+"%":"—")+cell("Corridas",String(T.n))+'</div>';
+  h+='<div class="strip">'+cell("Faturamento",brl(T.ganhos))+cell("Combustível",brl(T.gas),"r")+cell("Outros gastos",brl(T.outros))+cell("Lucro por dia (média)",brl(T.lucro/T.dias))+cell("Guardado na caixinha",brl(T.cx))+cell("Livre para você",brl(T.lucro-T.cx),T.lucro-T.cx>0?"g":"r",1)+cell("KM no mês",odo(T.km,5))+cell("KM por dia (média)",fmt(T.km/T.dias,0)+" km")+cell("Quanto rende 1 L",real>0?fmt(real,1)+" km/L":"—",real>0?"g":"",real>0)+cell("Lucro por km",T.km>0?brl(T.lucro/T.km):"—",T.lucro>0?"g":"r",T.km>0)+cell("Combustível sobre o ganho",T.ganhos>0?fmt(T.gas/T.ganhos*100)+"%":"—")+cell("Corridas",String(T.n))+cell("Custo por km",T.km>0?brl(T.gasT/T.km):"—")+cell("Lucro por hora",T.h>0?brl(T.lucro/T.h):"—",T.h>0&&T.lucro>0?"g":"",T.h>0)+'</div>';
   if(T.best)h+='<p class="hint" style="margin-top:10px">Melhor dia: '+dBR(T.best.d)+' com '+brl(T.best.c.lucro)+'.</p>';
   const ap=appTotals(T),mxa=Math.max(1,...ap.map(a=>a.v));
   h+='<div class="sh"><h2>Análise do mês</h2></div>'+insMes(T,ap);
@@ -417,6 +457,7 @@ function renderMes(){
   const mk=Math.max(1,...T.rows.map(r=>r.c.km));
   h+='<div class="sh"><h2>KM por dia</h2><span class="hl">Total '+fmt(T.km,0)+' km · média '+fmt(T.km/T.dias,0)+' km</span></div>';
   for(const r of T.rows)h+='<div class="kb"><span class="kd">'+dBR(r.d)+'</span><div class="kt"><i style="width:'+(r.c.km/mk*100).toFixed(1)+'%"></i></div><b>'+fmt(r.c.km,0)+' km</b></div>';
+  h+='<button class="btn wide" data-share="mes" style="margin-top:22px">Compartilhar resumo do mês</button>';
   h+='<div class="sh"><h2>Dia a dia</h2><span class="hl">Toque para abrir</span></div>';
   for(const r of T.rows.slice().reverse()){const c=r.c;h+='<div class="dia" style="--st:'+(c.lucro>0?"var(--ok)":"var(--er)")+'" data-open="'+r.d+'"><div class="t"><b>'+dBR(r.d)+'</b><div>'+fmt(c.km,0)+' km · ganhou '+brl(c.ganhos)+' · combustível '+brl(c.gas)+(c.outros>0?' · gastos '+brl(c.outros):'')+(c.kmLdia>0?' · '+fmt(c.kmLdia,1)+' km/L':'')+'</div></div><span class="l '+(c.lucro>0?"g":"r")+'">'+brl(c.lucro)+'</span></div>'}}
  $("app").innerHTML=h}
@@ -432,9 +473,114 @@ function renderCfg(){
  h+='<div class="sh"><h2>Apps de entrega</h2></div>';
  for(const a of c.apps)h+='<div class="row2"><div class="f"><input data-an="'+a.id+'" value="'+esc(a.name)+'" aria-label="Nome do app"></div><button class="btn d s" data-rmapp="'+a.id+'">Remover</button></div>';
  h+='<div class="row2"><div class="f"><input id="newapp" placeholder="Novo app (ex: Lalamove)" aria-label="Novo app"></div><button class="btn s" id="addapp">Adicionar</button></div>';
- h+='<div class="sh"><h2>Backup</h2></div><p class="hint" style="margin:0 0 8px">Seus dados ficam salvos neste aparelho. Copie o backup de vez em quando e guarde numa conversa sua ou nas notas.</p><textarea id="bk" readonly aria-label="Backup"></textarea><div style="margin:8px 0 14px"><button class="btn" id="cpbk">Copiar backup</button></div><div class="f"><label>Restaurar: cole o backup abaixo</label></div><textarea id="rs" aria-label="Restaurar backup"></textarea><div style="margin-top:8px"><button class="btn" id="dors">Restaurar</button></div><p class="hint" id="bkmsg"></p>';
+ const lb=c.lastBackup?new Date(c.lastBackup).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"nunca";
+ h+='<div class="sh"><h2>Backup</h2><span class="hl">Último: '+lb+'</span></div><p class="hint" style="margin:0 0 10px">Seus dados ficam neste aparelho. Salve um arquivo de backup de vez em quando e guarde no Google Drive ou no WhatsApp. Se trocar de celular, é só restaurar.</p><div class="two"><button class="btn p" id="bksave">Salvar arquivo</button><button class="btn" id="bkshare">Compartilhar</button></div><div style="margin-top:12px"><button class="btn wide" id="bkpick">Restaurar de um arquivo</button><input type="file" id="rfile" class="hide" accept=".json,application/json,text/plain"></div><p class="hint" id="bkmsg" style="margin-top:8px"></p>';
+ h+='<details class="dt"><summary>Backup em texto (copiar e colar)</summary><textarea id="bk" readonly aria-label="Backup"></textarea><div style="margin:8px 0 14px"><button class="btn" id="cpbk">Copiar backup</button></div><div class="f"><label>Restaurar: cole o backup abaixo</label></div><textarea id="rs" aria-label="Restaurar backup"></textarea><div style="margin-top:8px"><button class="btn" id="dors">Restaurar</button></div></details>';
  h+='<div class="sh"><h2>Apagar dados</h2></div><button class="btn d" id="clr">Apagar todos os dados</button><p class="hint" id="clrm" style="margin-top:8px"></p>';
  $("app").innerHTML=h;$("bk").value=JSON.stringify(S)}
+
+
+/* ---------- TOTAL (ano / tudo) ---------- */
+function perHTML(){return'<div class="apps seg">'+[["mes","Mês"],["ano","Ano"],["tudo","Tudo"]].map(p=>'<button class="chip'+(per===p[0]?" on":"")+'" data-per="'+p[0]+'">'+p[1]+'</button>').join("")+'</div>'}
+function ynHTML(){return'<div class="dn"><button class="ic" data-yn="-1" aria-label="Ano anterior">‹</button><div class="dd">'+esc(curY)+'</div><button class="ic" data-yn="1" aria-label="Próximo ano">›</button></div>'}
+function monthsOf(T){const m={};for(const r of T.rows){const k=r.d.slice(0,7),o=m[k]||(m[k]={k,g:0,s:0,l:0});o.g+=r.c.ganhos;o.s+=r.c.gas+r.c.outros;o.l+=r.c.lucro}return m}
+function chartMeses(T){
+ const M=monthsOf(T);let ks;
+ if(per==="ano"){ks=[];for(let i=1;i<=12;i++)ks.push(curY+"-"+pad(i))}else{ks=Object.keys(M).sort().slice(-12)}
+ if(!ks.length)return"";
+ const W=320,H=130,gw=W/ks.length,bw=Math.min(16,gw*.34),mx=Math.max(1,...ks.map(k=>Math.max((M[k]||{g:0}).g,(M[k]||{s:0}).s)));
+ let svg='<svg viewBox="0 0 '+W+' '+(H+20)+'" width="100%" role="img" aria-label="Ganhos e gastos por mês"><line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" stroke="var(--line)"/>';
+ ks.forEach((k,i)=>{const o=M[k]||{g:0,s:0},cx=i*gw+gw/2,hg=o.g/mx*(H-8),hs=o.s/mx*(H-8),dl=(i*45)+"ms";
+  svg+='<rect class="b" style="animation-delay:'+dl+'" x="'+(cx-bw-1)+'" y="'+(H-hg)+'" width="'+bw+'" height="'+Math.max(hg,o.g>0?2:0)+'" rx="3" fill="var(--ok)"/><rect class="b" style="animation-delay:'+(i*45+80)+'ms" x="'+(cx+1)+'" y="'+(H-hs)+'" width="'+bw+'" height="'+Math.max(hs,o.s>0?2:0)+'" rx="3" fill="var(--er)"/><text x="'+cx+'" y="'+(H+14)+'" font-size="10" text-anchor="middle" fill="var(--mut)" font-family="Barlow Condensed,Arial Narrow,sans-serif">'+MS[+k.slice(5)-1]+'</text>'});
+ svg+='</svg>';
+ return'<div class="cc"><div class="cch"><b>Ganhos e gastos</b><span><i style="background:var(--ok)"></i>ganhos<i style="background:var(--er)"></i>gastos</span></div>'+svg+'</div>'}
+function chartAcum(T){
+ const rows=T.rows.filter(r=>r.c.ganhos>0||r.c.gas+r.c.outros>0);if(rows.length<2)return"";
+ let cum=0;const pts=rows.map(r=>(cum+=r.c.lucro));const W=320,H=120,mn=Math.min(0,...pts),mxv=Math.max(0,...pts),rg=Math.max(1,mxv-mn);
+ const X=i=>(i/(pts.length-1)*(W-16)+8),Y=v=>(8+(mxv-v)/rg*(H-18));
+ const line=pts.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+ const area=line+" L"+X(pts.length-1).toFixed(1)+" "+Y(0).toFixed(1)+" L"+X(0).toFixed(1)+" "+Y(0).toFixed(1)+" Z";
+ const last=pts[pts.length-1],col=last>=0?"var(--ok)":"var(--er)";
+ return'<div class="cc"><div class="cch"><b>Lucro acumulado</b><span class="'+(last>=0?"g":"r")+'">'+brl(last)+'</span></div><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Lucro acumulado ao longo dos dias"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".38"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="'+W+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--line)" stroke-dasharray="3 4"/><path d="'+area+'" fill="url(#ga)" class="ar"/><path class="ln" pathLength="1" d="'+line+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+X(pts.length-1).toFixed(1)+'" cy="'+Y(last).toFixed(1)+'" r="5" fill="'+col+'" class="dot"/></svg><div class="cch" style="margin:4px 0 0"><span>'+dBR(rows[0].d)+'</span><span>'+dBR(rows[rows.length-1].d)+'</span></div></div>'}
+function renderTotal(){
+ const pre=per==="ano"?curY:"",T=calcMonth(pre),label=per==="ano"?curY:"Todo o período";
+ let h=perHTML()+(per==="ano"?ynHTML():'<p class="hint" style="margin:0 0 4px">Tudo o que você já lançou no app.</p>');
+ if(!T.dias){h+='<p class="empty" style="margin-top:18px">Nada lançado '+(per==="ano"?"em "+curY:"ainda")+'. Registre corridas e gastos para ver os gráficos aqui.</p>';$("app").innerHTML=h;return}
+ const lamp=T.lucro>0?"ok":"er",marg=T.ganhos>0?T.lucro/T.ganhos*100:0;
+ h+='<section class="cl" data-s="'+lamp+'"><div class="lamp"><i class="'+lamp+'"></i><span>'+(T.lucro>0?"Resultado positivo":"Resultado negativo")+' · '+esc(label)+'</span></div><div class="lucro '+lamp+'">'+brl(T.lucro)+'</div><div class="cap">Ganhou '+brl(T.ganhos)+' · gastou '+brl(T.gasT)+' · '+T.dias+(T.dias>1?" dias":" dia")+' de trabalho</div><div class="mini"><span><i style="background:var(--zg)"></i>'+T.pos+(T.pos===1?" dia positivo":" dias positivos")+'</span><span><i style="background:var(--zr)"></i>'+(T.dias-T.pos)+((T.dias-T.pos)===1?" negativo":" negativos")+'</span></div></section>';
+ h+=chartMeses(T)+chartAcum(T);
+ const real=T.lt>0&&T.kmLt>0?T.kmLt/T.lt:0,worst=T.rows.filter(r=>r.c.ganhos>0).reduce((a,b)=>!a||b.c.lucro<a.c.lucro?b:a,null);
+ h+='<div class="strip">'+cell("Ganhos totais",brl(T.ganhos),"g",1)+cell("Gastos totais",brl(T.gasT),"r")+cell("Lucro",brl(T.lucro),T.lucro>0?"g":"r",1)+cell("Sobra de cada R$ 100",T.ganhos>0?brl(marg):"—",marg>0?"g":"r",T.ganhos>0)+cell("Combustível",brl(T.gas))+cell("Outros gastos",brl(T.outros))+cell("Lucro por dia (média)",brl(T.lucro/T.dias))+cell("Lucro por hora",T.h>0?brl(T.lucro/T.h):"—",T.h>0&&T.lucro>0?"g":"",T.h>0)+cell("KM rodados",odo(T.km,6))+cell("Custo por km",T.km>0?brl(T.gasT/T.km):"—")+cell("Quanto rende 1 L",real>0?fmt(real,1)+" km/L":"—",real>0?"g":"",real>0)+cell("Corridas",String(T.n))+cell("Melhor dia",T.best?brl(T.best.c.lucro)+" · "+dBR(T.best.d):"—","g",!!T.best)+cell("Pior dia",worst?brl(worst.c.lucro)+" · "+dBR(worst.d):"—",worst&&worst.c.lucro<0?"r":"")+'</div>';
+ /* análise */
+ const L=[],M=monthsOf(T),ms=Object.values(M).sort((a,b)=>b.l-a.l);
+ L.push([T.pos/T.dias>=.7?"ok":T.pos/T.dias>=.5?"wa":"er","<b>"+fmt(T.pos/T.dias*100,0)+"% dos dias foram positivos</b> ("+T.pos+" de "+T.dias+")."]);
+ if(T.ganhos>0)L.push([marg>=50?"ok":marg>=30?"wa":"er","De cada R$ 100 que entraram, <b>sobraram "+brl(marg)+"</b> depois do combustível e dos outros gastos."]);
+ if(ms.length>1)L.push(["ok","<b>"+cap1(new Date(+ms[0].k.slice(0,4),+ms[0].k.slice(5)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}))+"</b> foi o melhor mês, com "+brl(ms[0].l)+" de lucro."]);
+ const wd={};for(const r of T.rows)if(r.c.ganhos>0){const k=parseD(r.d).getDay();(wd[k]=wd[k]||[]).push(r.c.lucro)}
+ const wk=Object.keys(wd).map(k=>({k:+k,a:wd[k].reduce((x,y)=>x+y,0)/wd[k].length,n:wd[k].length}));
+ if(wk.length>1){const b=wk.reduce((x,y)=>y.a>x.a?y:x);L.push(["ok","<b>"+cap1(WD[b.k])+"</b> é o dia que mais rende: média de "+brl(b.a)+" de lucro."])}
+ if(T.ganhos>0){const pg=T.gas/T.ganhos*100;L.push([pg<=S.cfg.metaGas?"ok":pg<=30?"wa":"er","Combustível consumiu <b>"+fmt(pg)+"%</b> dos ganhos, meta de "+S.cfg.metaGas+"%."])}
+ if(per==="ano"){const P=calcMonth(String(+curY-1));if(P.dias){const d=T.lucro-P.lucro;L.push([d>=0?"ok":"wa","Comparado a "+(+curY-1)+": lucro <b>"+(d>=0?"+":"")+brl(d)+"</b> ("+brl(P.lucro)+" naquele ano)."])}}
+ h+='<div class="sh"><h2>Análise</h2><span class="hl">'+esc(label)+'</span></div>'+insHTML(L);
+ /* por app e categoria */
+ const ap=appTotals(T),mxa=Math.max(1,...ap.map(a=>a.v));
+ if(ap.length){h+='<div class="sh"><h2>Ganhos por app</h2></div>';for(const a of ap)h+='<div class="kb cat app"><span class="kd">'+esc(a.name)+'</span><div class="kt"><i style="width:'+(a.v/mxa*100).toFixed(1)+'%"></i></div><b>'+brl(a.v)+'</b></div>'}
+ const ents=Object.entries(T.cat).sort((a,b)=>b[1]-a[1]),mc=Math.max(1,...ents.map(e=>e[1]));
+ if(ents.length){h+='<div class="sh"><h2>Gastos por categoria</h2></div>';for(const e of ents)h+='<div class="kb cat"><span class="kd">'+esc(e[0])+'</span><div class="kt"><i style="width:'+(e[1]/mc*100).toFixed(1)+'%"></i></div><b>'+brl(e[1])+'</b></div>'}
+ if(wk.length){const mw=Math.max(1,...wk.map(x=>Math.abs(x.a)));h+='<div class="sh"><h2>Lucro médio por dia da semana</h2></div>';for(const x of wk.sort((a,b)=>a.k-b.k))h+='<div class="kb cat app"><span class="kd">'+cap1(WD[x.k].replace("-feira",""))+'</span><div class="kt"><i style="width:'+(Math.abs(x.a)/mw*100).toFixed(1)+'%;'+(x.a<0?"background:var(--er)":"")+'"></i></div><b>'+brl(x.a)+'</b></div>'}
+ h+='<button class="btn wide" data-share="'+per+'" style="margin-top:22px">Compartilhar resumo</button>';
+ $("app").innerHTML=h}
+function relTxt(kind){
+ const pre=kind==="ano"?curY:kind==="tudo"?"":curM,T=calcMonth(pre);
+ const lb=kind==="ano"?"Ano "+curY:kind==="tudo"?"Todo o período":cap1(parseD(curM+"-01").toLocaleDateString("pt-BR",{month:"long",year:"numeric"}));
+ const real=T.lt>0&&T.kmLt>0?T.kmLt/T.lt:0,ap=appTotals(T);
+ let t="KM Lucro · "+lb+"\n\nGanhos: "+brl(T.ganhos)+"\nGastos: "+brl(T.gasT)+" (combustível "+brl(T.gas)+", outros "+brl(T.outros)+")\nLucro: "+brl(T.lucro)+"\nDias trabalhados: "+T.dias+" ("+T.pos+" positivos)\nCorridas: "+T.n+"\nKM rodados: "+fmt(T.km,0)+" km";
+ if(real>0)t+="\nConsumo: "+fmt(real,1)+" km/L";
+ if(T.km>0)t+="\nCusto por km: "+brl(T.gasT/T.km)+" · lucro por km: "+brl(T.lucro/T.km);
+ if(T.h>0)t+="\nHoras: "+fmt(T.h,1)+" h · lucro por hora: "+brl(T.lucro/T.h);
+ if(ap.length)t+="\n\nPor app:\n"+ap.map(a=>"• "+a.name+": "+brl(a.v)).join("\n");
+ const ents=Object.entries(T.cat).sort((a,b)=>b[1]-a[1]);if(ents.length)t+="\n\nGastos por categoria:\n"+ents.map(e=>"• "+e[0]+": "+brl(e[1])).join("\n");
+ return t}
+/* ---------- compartilhar, backup e edição ---------- */
+function shareText(title,text){
+ try{if(window.Android&&window.Android.share){window.Android.share(title,text);return true}}catch(e){}
+ try{if(navigator.share){navigator.share({title,text}).catch(()=>{});return true}}catch(e){}
+ try{navigator.clipboard.writeText(text);toast("pos","Copiado","cole numa conversa para enviar");return true}catch(e){}
+ return false}
+function bkName(){return"km-lucro-backup-"+todayStr()+".json"}
+function markBk(){S.cfg.lastBackup=Date.now();persist()}
+function bkMsg(t){const m=$("bkmsg");if(m)m.textContent=t}
+function bkSave(){const s=JSON.stringify(S);
+ try{if(window.Android&&window.Android.saveFile){if(window.Android.saveFile(bkName(),s)){markBk();bkMsg("Arquivo salvo na pasta Downloads: "+bkName());renderCfgKeep();return}bkMsg("Não consegui salvar o arquivo. Use Compartilhar.");return}}catch(e){}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"application/json"}));a.download=bkName();document.body.appendChild(a);a.click();a.remove();markBk();bkMsg("Arquivo baixado: "+bkName())}catch(e){bkMsg("Não consegui baixar. Use Compartilhar ou Copiar.")}}
+function renderCfgKeep(){const t=window.scrollY;renderCfg();window.scrollTo(0,t)}
+function restoreFrom(txt){try{const p=JSON.parse(txt);if(!p||!p.cfg||!p.days)throw 0;try{localStorage.setItem("kmlucro_prev",JSON.stringify(S))}catch(e){}S=norm(p);persist();bkMsg("Backup restaurado.");setTimeout(render,700)}catch(x){bkMsg("Arquivo inválido. Escolha um backup gerado pelo KM Lucro.")}}
+function sheet(o){
+ let el=$("sheet");if(!el){el=document.createElement("div");el.id="sheet";document.body.appendChild(el)}
+ let h='<div class="box" role="dialog" aria-modal="true" aria-label="'+esc(o.title)+'"><h3>'+esc(o.title)+'</h3>';
+ for(const f of o.fields)h+='<div class="f"><label for="sf_'+f.k+'">'+esc(f.label)+'</label><input id="sf_'+f.k+'" inputmode="'+(f.text?"text":"decimal")+'" value="'+esc(f.val==null?"":f.val)+'"></div>';
+ if(o.chips)h+='<div class="apps">'+o.chips.items.map(x=>'<button class="chip'+(x.id===o.chips.sel?" on":"")+'" data-sc="'+esc(x.id)+'">'+esc(x.name)+'</button>').join("")+'</div>';
+ h+='<button class="btn p wide" id="sfs">Salvar</button><div class="two" style="margin-top:14px"><button class="btn" id="sfx">Cancelar</button>'+(o.onDel?'<button class="btn d" id="sfd">Excluir</button>':'<span></span>')+'</div></div>';
+ el.innerHTML=h;void el.offsetWidth;el.classList.add("show");
+ let sel=o.chips?o.chips.sel:null;
+ const close=()=>{el.classList.remove("show");setTimeout(()=>{if(!el.classList.contains("show"))el.innerHTML=""},320)};
+ el.onclick=e=>{if(e.target===el){close();return}const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sc){sel=b.dataset.sc;el.querySelectorAll("[data-sc]").forEach(x=>x.classList.toggle("on",x===b));return}
+  if(b.id==="sfx")close();else if(b.id==="sfd"){o.onDel();close()}
+  else if(b.id==="sfs"){const v={};for(const f of o.fields)v[f.k]=$("sf_"+f.k).value;if(o.onSave(v,sel)!==false)close()}};
+ const first=el.querySelector("input");if(first)setTimeout(()=>first.focus(),260)}
+function refreshAll(){if(tab==="hoje")updDia();else if(tab==="gastos")updGastos();else if(tab==="caixa")renderCaixa()}
+function editItem(k,id){
+ if(k==="r"){const o=S.days[cur],x=o&&o.corridas.find(r=>r.id===id);if(!x)return;
+  sheet({title:"Editar corrida",fields:[{k:"v",label:"Valor (R$)",val:x.valor}],chips:{items:S.cfg.apps,sel:x.app},onSave:(v,sel)=>{if(num(v.v)<=0)return false;x.valor=String(num(v.v));x.app=sel||x.app;persist();refreshAll();toast("pos",brl(num(v.v)),"corrida atualizada")},onDel:()=>{o.corridas=o.corridas.filter(r=>r.id!==id);persist();refreshAll()}})}
+ else if(k==="g"){const o=S.days[cur],x=o&&o.gastos.find(r=>r.id===id);if(!x)return;
+  sheet({title:"Editar gasto",fields:[{k:"v",label:"Valor (R$)",val:x.valor},{k:"l",label:"Litros (só para combustível)",val:x.litros},{k:"n",label:"Descrição",val:x.nota,text:1}],chips:{items:CATS.map(c=>({id:c,name:c})),sel:x.cat},onSave:(v,sel)=>{if(num(v.v)<=0)return false;x.valor=String(num(v.v));x.cat=sel||x.cat;x.litros=x.cat==="Combustível"?v.l:"";x.nota=v.n.trim();persist();refreshAll();toast("neg","-"+brl(num(v.v)),"gasto atualizado")},onDel:()=>{o.gastos=o.gastos.filter(r=>r.id!==id);persist();refreshAll()}})}
+ else if(k==="c"){const x=S.caixa.find(r=>r.id===id);if(!x)return;
+  sheet({title:"Editar movimento",fields:[{k:"v",label:"Valor (R$)",val:x.valor},{k:"n",label:"Descrição",val:x.nota,text:1}],onSave:v=>{if(num(v.v)<=0)return false;x.valor=String(num(v.v));x.nota=v.n.trim();persist();renderCaixa()},onDel:()=>{S.caixa=S.caixa.filter(r=>r.id!==id);persist();renderCaixa()}})}
+ else if(k==="m"){const list=manutList(),x=id==="new"?{id:"m"+uid(),nome:"",cada:"",ult:"",novo:1}:list.find(r=>r.id===id);if(!x)return;
+  sheet({title:x.novo?"Novo item de manutenção":"Editar manutenção",fields:[{k:"n",label:"Nome (ex: troca de óleo)",val:x.nome,text:1},{k:"c",label:"Trocar a cada (km)",val:x.cada},{k:"u",label:"KM do painel na última troca",val:x.ult}],onSave:v=>{if(!v.n.trim()||num(v.c)<=0)return false;x.nome=v.n.trim();x.cada=String(num(v.c));x.ult=v.u.trim()===""?"":String(num(v.u));delete x.novo;if(!Array.isArray(S.cfg.manut))S.cfg.manut=[];if(!S.cfg.manut.some(r=>r.id===x.id))S.cfg.manut.push(x);persist();renderCaixa()},onDel:x.novo?null:()=>{S.cfg.manut=list.filter(r=>r.id!==id);persist();renderCaixa()}})}}
+$("app").addEventListener("click",e=>{if(e.target.closest("button"))return;const el=e.target.closest("[data-edit]");if(!el)return;const[k,id]=el.dataset.edit.split(":");editItem(k,id)});
+$("app").addEventListener("change",e=>{if(e.target.id==="rfile"&&e.target.files&&e.target.files[0]){const r=new FileReader();r.onload=()=>restoreFrom(String(r.result));r.onerror=()=>bkMsg("Não consegui ler o arquivo.");r.readAsText(e.target.files[0])}});
 
 /* ---------- eventos ---------- */
 const R={hoje:renderDia,gastos:renderGastos,caixa:renderCaixa,cons:renderCons,mes:renderMes,cfg:renderCfg};
@@ -450,6 +596,9 @@ $("app").addEventListener("change",e=>{if((tab==="hoje"||tab==="gastos")&&e.targ
 $("app").addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(tab==="hoje"&&e.target.id==="rv")addRide();else if(tab==="gastos"&&(e.target.id==="gv"||e.target.id==="gn"||e.target.id==="gl"))addGasto();else if(tab==="caixa"&&e.target.id==="cv")movCaixa("dep")});
 $("app").addEventListener("click",e=>{
  const bt=e.target.closest("button"),it=e.target.closest("[data-open]");
+ if(tab==="mes"&&bt&&bt.dataset.per){per=bt.dataset.per;renderMes();return}
+ if(tab==="mes"&&bt&&bt.dataset.yn){curY=String(+curY+(+bt.dataset.yn));renderMes();return}
+ if(tab==="mes"&&bt&&bt.dataset.share){const k=bt.dataset.share;shareText("Resumo KM Lucro",relTxt(k))||toast("warn","Não foi possível","compartilhar neste aparelho");return}
  if(tab==="mes"||tab==="cons"){if(bt&&bt.dataset.mn){const[y,m]=curM.split("-").map(Number),d=new Date(y,m-1+(+bt.dataset.mn),1);curM=d.getFullYear()+"-"+pad(d.getMonth()+1);R[tab]()}else if(it){cur=it.dataset.open;goTab("hoje")}return}
  if(!bt)return;
  if(bt.dataset.dn){shiftDay(+bt.dataset.dn);return}
@@ -465,6 +614,8 @@ $("app").addEventListener("click",e=>{
   else if(bt.dataset.gdel){const o=ensure(cur);o.gastos=o.gastos.filter(x=>x.id!==bt.dataset.gdel);persist();updGastos()}
   return}
  if(tab==="caixa"){
+  if(bt.dataset.mdone){const it=manutList().find(x=>x.id===bt.dataset.mdone),o=odoNow();if(it){if(o<=0){toast("warn","Sem KM","lance o KM do painel na aba Hoje primeiro")}else{it.ult=String(o);persist();renderCaixa();toast("pos",it.nome,"marcado como feito aos "+fmt(o,0)+" km");buzz(18)}}return}
+  if(bt.id==="madd"){editItem("m","new");return}
   if(bt.id==="cdep")movCaixa("dep");else if(bt.id==="cret")movCaixa("ret");
   else if(bt.dataset.cdel){S.caixa=S.caixa.filter(x=>x.id!==bt.dataset.cdel);persist();renderCaixa()}
   return}
@@ -474,7 +625,10 @@ $("app").addEventListener("click",e=>{
   else if(bt.dataset.rmapp){if(S.cfg.apps.length<2)return;if(rmArm===bt.dataset.rmapp){const id=rmArm;S.cfg.apps=S.cfg.apps.filter(a=>a.id!==id);for(const d in S.days)S.days[d].corridas.forEach(r=>{if(r.app===id)r.app="outro"});rmArm="";persist();renderCfg()}else{rmArm=bt.dataset.rmapp;bt.textContent="Confirmar"}}
   else if(bt.dataset.tema){S.cfg.tema=bt.dataset.tema;persist();applyTema();renderCfg()}
   else if(bt.id==="bigtg"){S.cfg.big=!S.cfg.big;persist();render()}
-  else if(bt.id==="cpbk"){const ta=$("bk");ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}try{navigator.clipboard.writeText(ta.value);ok=true}catch(x){}$("bkmsg").textContent=ok?"Backup copiado.":"Selecione o texto acima e copie manualmente."}
+  else if(bt.id==="bksave")bkSave();
+  else if(bt.id==="bkshare"){const ok=shareText("Backup KM Lucro",JSON.stringify(S));if(ok){markBk();renderCfgKeep()}else bkMsg("Não consegui compartilhar. Use Copiar backup.")}
+  else if(bt.id==="bkpick")$("rfile").click();
+  else if(bt.id==="cpbk"){const ta=$("bk");ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}try{navigator.clipboard.writeText(ta.value);ok=true}catch(x){}if(ok)markBk();$("bkmsg").textContent=ok?"Backup copiado.":"Selecione o texto acima e copie manualmente."}
   else if(bt.id==="dors"){try{const p=JSON.parse($("rs").value);if(!p||!p.cfg||!p.days)throw 0;S=norm(p);persist();$("bkmsg").textContent="Backup restaurado.";setTimeout(render,600)}catch(x){$("bkmsg").textContent="Backup inválido. Cole o texto completo copiado do app."}}
   else if(bt.id==="clr"){if(clrArm){S=defState();persist();clrArm=0;render()}else{clrArm=1;$("clrm").textContent="Toque de novo para confirmar. Não dá para desfazer."}}}
 });
@@ -501,7 +655,7 @@ render();
 
 /* ===== 3D: revelação em cascata, inclinação ao toque e parallax ===== */
 (function(){
- const SEL=".cl,.strip .c,.tk:not(.new),.dia,.kb,.ins,.sh,.odr,.hl";
+ const SEL=".cl,.cc,.mt,.warnb,.strip .c,.tk:not(.new),.dia,.kb,.ins,.sh,.odr,.hl";
  const app=document.getElementById("app");
  let io=null,pend=0;
  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
