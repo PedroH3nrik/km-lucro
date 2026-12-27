@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,7 +18,13 @@ jobs:
         with:
           gradle-version: 8.7
       - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk KM-Lucro.apk
       - uses: actions/upload-artifact@v4
         with:
           name: KM-Lucro-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: KM-Lucro.apk
+      - name: Publicar APK para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${{ github.run_number }}" KM-Lucro.apk --title "KM Lucro (versão ${{ github.run_number }})" --notes "Baixe o arquivo KM-Lucro.apk e instale no celular." --latest
